@@ -16,18 +16,43 @@ jobs:
       - name: Depoyu indir
         uses: actions/checkout@v5
 
-      - name: Java kur
+      - name: Java 17 kur
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Android SDK kur
-        uses: android-actions/setup-android@v4
-
-      - name: SDK paketlerini kur
+        env:
+          ANDROID_HOME: ${{ github.workspace }}/android-sdk
+          ANDROID_SDK_ROOT: ${{ github.workspace }}/android-sdk
         run: |
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          set -e
+
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+
+          curl -fL --retry 5 --retry-delay 5 \
+            -o tools.zip \
+            https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip
+
+          unzip -q tools.zip -d "$ANDROID_HOME/cmdline-tools"
+
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" \
+             "$ANDROID_HOME/cmdline-tools/latest"
+
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+
+          yes | "$SDKM" --sdk_root="$ANDROID_HOME" --licenses || true
+
+          "$SDKM" --sdk_root="$ANDROID_HOME" \
+            "platform-tools" \
+            "platforms;android-34" \
+            "build-tools;34.0.0"
+
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
 
       - name: Gradle 8.13 kur
         uses: gradle/actions/setup-gradle@v4
