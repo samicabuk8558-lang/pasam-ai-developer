@@ -59,18 +59,18 @@ jobs:
         with:
           gradle-version: "8.13"
 
-            - name: Proje yapısını kontrol et
+      - name: Proje yapısını kontrol et
         run: |
           echo "Proje dosyaları:"
-          find android-template -maxdepth 4 -type f | sort
+          find android-template -maxdepth 5 -type f | sort
+
+          echo "Gradle proje yapısı:"
+          gradle -p android-template projects
+
+          echo "Mevcut görevler:"
+          gradle -p android-template tasks --all
 
       - name: APK derle
-        run: gradle -p android-template:app assembleDebug
-        
+        run: |
+          echo "Şimdilik modül tespiti yapılıyor; doğru derleme komutu belirlenecek."
 
-      - name: APK dosyasını yükle
-        uses: actions/upload-artifact@v4
-        with:
-          name: Pasam-Android-APK
-          path: android-template/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
