@@ -1,6 +1,5 @@
 
 from datetime import datetime
-from pathlib import Path
 
 from config import PROJECTS_DIR, BACKUPS_DIR, APP_NAME
 from ai_engine import ask_ai
@@ -8,6 +7,7 @@ from project_manager import create_project, list_projects
 from approval import require_approval
 from backup_manager import backup_project
 from coder_engine import generate_project_files
+
 
 def prepare_system():
     PROJECTS_DIR.mkdir(exist_ok=True)
@@ -93,13 +93,43 @@ def show_projects():
         )
 
 
+def generate_code_menu():
+    projects = list_projects()
+
+    if not projects:
+        print("Önce bir proje oluşturmalısın.")
+        return
+
+    print("\n======= KOD ÜRETİMİ =======")
+
+    for project in projects:
+        print(
+            project["id"],
+            "-",
+            project["name"]
+        )
+
+    project_id = input("\nProje ID: ").strip()
+    request = input("Geliştirme isteğin: ").strip()
+
+    if not project_id or not request:
+        print("Proje ID ve geliştirme isteği gerekli.")
+        return
+
+    try:
+        generate_project_files(project_id, request)
+    except Exception as error:
+        print("Kod üretim hatası:", error)
+
+
 def main():
     prepare_system()
 
     while True:
         print("\n1. Yeni proje")
         print("2. Projeleri listele")
-        print("3. Çıkış")
+        print("3. Kod üret")
+        print("4. Çıkış")
 
         choice = input("\nSeçimin: ").strip()
 
@@ -108,6 +138,8 @@ def main():
         elif choice == "2":
             show_projects()
         elif choice == "3":
+            generate_code_menu()
+        elif choice == "4":
             print("Paşam AI Developer kapatılıyor.")
             break
         else:
