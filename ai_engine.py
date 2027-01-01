@@ -20,9 +20,10 @@ def ask_ai(prompt):
             {
                 "role": "system",
                 "content": (
-                    "Sen Paşam AI Developer'ın yapay zekâ motorusun. "
+                    "Sen Paşam AI Developer'ın ana yapay zekâ motorusun. "
                     "Türkçe konuş. Yazılım projelerini analiz et, "
-                    "kod üret ve hataları çöz."
+                    "kod üret, test et ve hataları düzelt. "
+                    "Güvenlik ve kullanıcı onayını her zaman gözet."
                 )
             },
             {"role": "user", "content": prompt}
