@@ -14,7 +14,7 @@ BACKUPS_DIR = BASE_DIR / "backups"
 
 AI_PROVIDER = "xai"
 AI_API_KEY = os.getenv("AI_API_KEY", "")
-AI_MODEL = os.getenv("AI_MODEL", "grok-4.1")
+AI_MODEL = os.getenv("AI_MODEL", "grok-4.7")
 
-PROJECTS_DIR.mkdir(exist_ok=True)
-BACKUPS_DIR.mkdir(exist_ok=True)
+PROJECTS_DIR.mkdir(parents=True, exist_ok=True)
+BACKUPS_DIR.mkdir(parents=True, exist_ok=True)
