@@ -1,33 +1,118 @@
-from pathlib import Path
-from datetime import datetime
 
-PROJECT_DIR = Path("projects")
-BACKUP_DIR = Path("backups")
+from datetime import datetime
+from pathlib import Path
+
+from config import PROJECTS_DIR, BACKUPS_DIR, APP_NAME
+from ai_engine import ask_ai
+from project_manager import create_project, list_projects
+from approval import require_approval
+from backup_manager import backup_project
+
 
 def prepare_system():
-    PROJECT_DIR.mkdir(exist_ok=True)
-    BACKUP_DIR.mkdir(exist_ok=True)
-    print("PAŞAM AI DEVELOPER")
+    PROJECTS_DIR.mkdir(exist_ok=True)
+    BACKUPS_DIR.mkdir(exist_ok=True)
+
+    print("\n================================")
+    print(APP_NAME)
     print("Yazılım fabrikası başlatılıyor...")
-    print("Tarih:", datetime.now().strftime("%d.%m.%Y %H:%M"))
+    print(datetime.now().strftime("%d.%m.%Y %H:%M"))
+    print("================================")
 
-def create_project():
-    name = input("\nProje adını yaz: ").strip()
 
-    if not name:
-        print("Proje adı boş olamaz.")
+def new_project():
+    name = input("\nProje adı: ").strip()
+    description = input("Proje açıklaması: ").strip()
+
+    if not name or not description:
+        print("Proje adı ve açıklaması gerekli.")
         return
 
-    folder = PROJECT_DIR / name.replace(" ", "_")
-    folder.mkdir(parents=True, exist_ok=True)
+    print("\nProje kaydediliyor...")
+    project = create_project(name, description)
 
-    (folder / "project.txt").write_text(
-        f"Proje: {name}\nDurum: Planlama bekliyor\n",
+    print("\nYapay zekâ proje analizi hazırlanıyor...")
+
+    try:
+        analysis = ask_ai(
+            "Aşağıdaki yazılım projesini analiz et. "
+            "Teknik plan, gerekli teknolojiler, tahmini süre, "
+            "riskler ve maliyet oluştur. Henüz kod yazma.\n\n"
+            f"Proje: {name}\nAçıklama: {description}"
+        )
+    except Exception as error:
+        print("\nYapay zekâ bağlantısı kurulamadı:", error)
+        print("Proje kaydedildi ancak analiz tamamlanamadı.")
+        return
+
+    folder = PROJECTS_DIR / project["id"]
+
+    (folder / "analysis.md").write_text(
+        analysis,
         encoding="utf-8"
     )
 
-    print(f"Proje klasörü oluşturuldu: {folder}")
+    print("\n======= PROJE ANALİZİ =======")
+    print(analysis)
+
+    if require_approval("Bu projenin geliştirme aşamasına geçilmesi"):
+        (folder / "status.txt").write_text(
+            "Geliştirme onaylandı.",
+            encoding="utf-8"
+        )
+        print("Onay kaydedildi.")
+    else:
+        (folder / "status.txt").write_text(
+            "Onay bekliyor.",
+            encoding="utf-8"
+        )
+
+    try:
+        backup = backup_project(project["id"])
+        print("Yedek oluşturuldu:", backup)
+    except Exception as error:
+        print("Yedekleme hatası:", error)
+
+
+def show_projects():
+    projects = list_projects()
+
+    print("\n======= PROJELER =======")
+
+    if not projects:
+        print("Henüz proje yok.")
+        return
+
+    for project in projects:
+        print(
+            project["id"],
+            "-",
+            project["name"],
+            "-",
+            project["status"]
+        )
+
+
+def main():
+    prepare_system()
+
+    while True:
+        print("\n1. Yeni proje")
+        print("2. Projeleri listele")
+        print("3. Çıkış")
+
+        choice = input("\nSeçimin: ").strip()
+
+        if choice == "1":
+            new_project()
+        elif choice == "2":
+            show_projects()
+        elif choice == "3":
+            print("Paşam AI Developer kapatılıyor.")
+            break
+        else:
+            print("Geçersiz seçim.")
+
 
 if __name__ == "__main__":
-    prepare_system()
-    create_project()
+    main()
