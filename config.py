@@ -1,3 +1,4 @@
+
 import os
 from pathlib import Path
 from dotenv import load_dotenv
@@ -11,9 +12,9 @@ APP_VERSION = "0.1.0"
 PROJECTS_DIR = BASE_DIR / "projects"
 BACKUPS_DIR = BASE_DIR / "backups"
 
-AI_PROVIDER = os.getenv("AI_PROVIDER", "groq")
+AI_PROVIDER = "xai"
 AI_API_KEY = os.getenv("AI_API_KEY", "")
-AI_MODEL = os.getenv("AI_MODEL", "")
+AI_MODEL = os.getenv("AI_MODEL", "grok-4.1")
 
 PROJECTS_DIR.mkdir(exist_ok=True)
 BACKUPS_DIR.mkdir(exist_ok=True)
