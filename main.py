@@ -7,7 +7,7 @@ from ai_engine import ask_ai
 from project_manager import create_project, list_projects
 from approval import require_approval
 from backup_manager import backup_project
-
+from coder_engine import generate_project_files
 
 def prepare_system():
     PROJECTS_DIR.mkdir(exist_ok=True)
