@@ -59,8 +59,14 @@ jobs:
         with:
           gradle-version: "8.13"
 
+            - name: Proje yapısını kontrol et
+        run: |
+          echo "Proje dosyaları:"
+          find android-template -maxdepth 4 -type f | sort
+
       - name: APK derle
-        run: gradle -p android-template assembleDebug
+        run: gradle -p android-template:app assembleDebug
+        
 
       - name: APK dosyasını yükle
         uses: actions/upload-artifact@v4
